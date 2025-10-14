@@ -2,47 +2,54 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 class User extends Authenticatable
 {
-    /** @use HasFactory<\Database\Factories\UserFactory> */
     use HasFactory, Notifiable;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     * @var list<string>
-     */
-    protected $fillable = [
-        'name',
-        'email',
-        'password',
-    ];
-
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     * @var list<string>
-     */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
-
-    /**
-     * Get the attributes that should be cast.
-     *
-     * @return array<string, string>
-     */
-    protected function casts(): array
+    // Un usuario pertenece a un rol
+    public function role()
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return $this->belongsTo(Role::class, 'rol_id');
+    }
+
+    // Un usuario puede tener un vendedor asociado
+    public function seller()
+    {
+        return $this->hasOne(Seller::class, 'user_id');
+    }
+
+    // Un usuario puede tener muchas imágenes (polimórfica)
+    public function images(): MorphMany
+    {
+        return $this->morphMany(Image::class, 'imageable');
+    }
+
+    // Un usuario puede hacer muchos comentarios
+    public function comments()
+    {
+        return $this->hasMany(Comment::class, 'user_id');
+    }
+
+    // Un usuario puede hacer muchas quejas
+    public function complaints()
+    {
+        return $this->hasMany(Complaint::class, 'user_id');
+    }
+
+    // Muchos a muchos con publicaciones (pivot)
+    public function publications()
+    {
+        return $this->belongsToMany(Publication::class, 'publications_users', 'user_id', 'publication_id');
+    }
+
+    // Un usuario puede tener muchos mensajes en el chat
+    public function chatSupport()
+    {
+        return $this->hasMany(ChatSupport::class, 'user_id');
     }
 }
